@@ -1,9 +1,10 @@
 # RE-PEAT chain on your own machine (docs/22-running-on-your-machine.md).
 # In the folder of this file:
-#   cp peer.example.env .env                     # then set REPEAT_DIR and EE_PROJECT in .env
+#   cp peer.example.env .env                     # then set REPEAT_DIR, EE_PROJECT and SLIDERULE_GITHUB_TOKEN in .env
 #   docker compose pull                          # the published image (or `docker compose build` from a clone of re-peat)
 #   docker compose run --rm chain ee-auth        # once: Earth Engine login
 #   docker compose run --rm chain ee-check
+#   docker compose run --rm chain sliderule-check  # ICESat-2 login (GitHub token)
 #   docker compose run --rm chain run --khg 14.08.04
 # Folders under REPEAT_DIR that do not exist yet are created empty.
 name: repeat
@@ -23,4 +24,5 @@ services:
       - ${REPEAT_DIR}/work:/work                                           # national profile outputs (empty is fine)
     environment:
       EE_PROJECT: ${EE_PROJECT:?set EE_PROJECT in .env}
+      SLIDERULE_GITHUB_TOKEN: ${SLIDERULE_GITHUB_TOKEN:-}                  # ICESat-2 via SlideRule: GitHub token (docs/22, section 3)
       TANAHAIR_LINK: ${TANAHAIR_LINK:-}                                    # only for DEMNAS

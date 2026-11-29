@@ -5,7 +5,7 @@ One image holds the re-peat hub, the six module repositories and the four Python
 and credentials stay outside the image and are mounted at run time.
 
 For team members running the chain on their own machine, start with docs/22-running-on-your-machine.md (docker/compose.yaml,
-Earth Engine login with `ee-auth`, check with `ee-check`). This file covers the image itself and the server.
+Earth Engine login with `ee-auth`, check with `ee-check`; SlideRule token, check with `sliderule-check`). This file covers the image itself and the server.
 
 ## Before building
 
@@ -43,6 +43,24 @@ nearest version that has one and note it in the lock file's header.
 | `/work` | the national profile outputs (`re-peat/reports` on the reference machine; read by the prioritisation) | read-write |
 | `/secrets` | the Earth Engine service-account key | read only |
 
+## Environment variables
+
+| Variable | Needed for | |
+|---|---|---|
+| `EE_PROJECT` | neraca air, DeltaDTM fetch | Earth Engine cloud project |
+| `GOOGLE_APPLICATION_CREDENTIALS` | Earth Engine with a service account | path of the key inside the container |
+| `SLIDERULE_GITHUB_TOKEN` | the `icesat2` step (ICESat-2 ground points from SlideRule) | GitHub personal access token (classic); SlideRule refuses anonymous requests since server v5.9. How to make one: docs/22, section 3 |
+| `TANAHAIR_LINK` | DEMNAS download only | download link from tanahair.indonesia.go.id |
+
+Pass them at run time (`-e`, or `--env-file`). None of them is built into the image.
+
+## SlideRule (ICESat-2)
+
+`repeat_common.fetch_icesat2` logs in to SlideRule's public cluster with the GitHub token in `SLIDERULE_GITHUB_TOKEN` before
+the first request. On the server, use a token of a team GitHub account (classic, scopes `public_repo`, `read:org`,
+`read:public_key`, `read:user`, `read:enterprise`) and keep it with the other keys, e.g. in an env file readable only by the
+server user. Check it with `repeat-chain sliderule-check`. KHG whose points are already in `/data/icesat2/` skip the download.
+
 ## Earth Engine
 
 The neraca air step and the DeltaDTM fetch call `ee.Initialize(project=EE_PROJECT)` (`repeat_common.gee.init`). In the container
@@ -58,7 +76,11 @@ Not yet tested in the container. Another route is to mount a personal login (`~/
     docker run --rm \
       -v /srv/repeat/_data:/data:ro -v /srv/repeat/_khg:/khg -v /srv/repeat/sitmat:/sitmat:ro -v /srv/repeat/work:/work \
       -v /srv/repeat/keys:/secrets:ro -e EE_PROJECT=<project> -e GOOGLE_APPLICATION_CREDENTIALS=/secrets/ee-key.json \
+      -e SLIDERULE_GITHUB_TOKEN \
       repeat-chain <command>
+
+`-e SLIDERULE_GITHUB_TOKEN` without a value passes the variable from the server's shell, so the token does not appear in
+the command line or the shell history.
 
 `<command>` is any `tools/khg_pipeline.py` command (docs/19-running-the-pipeline.md); without one the container runs `setup`, which
 lists repositories, interpreters, folders and package versions against the locks. Then `data` (checks `/data` against

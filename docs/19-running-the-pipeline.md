@@ -47,7 +47,9 @@ files work on any machine.
    - Google Earth Engine (neraca air): `earthengine authenticate`, and your cloud project in `environment.EE_PROJECT`
      (in `pipeline.local.yaml`). DeltaDTM comes from its publisher (4TU, `repeat_common.fetch_deltadtm`) and needs no account.
    - SiTMAT water tables: `environment.SITMAT_PROCESSED` → the processed SiTMAT folder (repeat-sitmat).
-   - ICESat-2 comes from SlideRule and Sentinel-2 from Microsoft Planetary Computer; neither needs an account.
+   - ICESat-2 comes from SlideRule, which needs a GitHub login since its server v5.9 (2026): set `SLIDERULE_GITHUB_TOKEN` to a
+     GitHub personal access token (classic; scopes and steps in [22](22-running-on-your-machine.md), section 3), as a user
+     environment variable, never in a tracked file. Sentinel-2 comes from Microsoft Planetary Computer and needs no account.
 5. **Same package versions.** `env/<env>.lock.txt` holds the exact packages of each environment of the reference machine
    (`python tools/khg_pipeline.py setup --lock` writes them). From the workspace folder:
    `python -m venv .venv` then `.venv/Scripts/python -m pip install -r re-peat/env/main.lock.txt` (and the same for `dem`,
@@ -126,8 +128,8 @@ every file the later steps read, clipped from the national data to the KHG plus 
 
 `01_dem/inputs/` already holds the DEM clips. `local_manifest.csv` lists each file with its source, feature count or raster size,
 and sha256. The generated configs read these copies when they exist, and `_data` otherwise. With a fresh copy of a KHG folder
-(say from a shared drive) a peer only needs the repositories, the environments and the online accounts (Earth Engine; SlideRule,
-Planetary Computer and the S3 tiles need none):
+(say from a shared drive) a peer only needs the repositories, the environments and the online accounts (Earth Engine; SlideRule only if
+the KHG has no `icesat2_atl08.gpkg` yet; Planetary Computer and the S3 tiles need none):
 
 ```bash
 # REPEAT_KHG: the folder holding the copied <code>_<name>/ folders; the data folder may be missing or empty

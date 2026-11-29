@@ -14,6 +14,7 @@ below and the `ee-auth` / `ee-check` commands are new and not yet tried by a sec
 | Disk | about 9 GB for the image, 2 GB for the national data, and from about 0.1 GB per KHG you run (83 MB for Mandiangin-Siak, 17,644 ha; more for large KHG) |
 | Internet | the chain downloads DeltaDTM, rain and evapotranspiration (Earth Engine), ICESat-2 (SlideRule), ERA5 and Sentinel-2 (Planetary Computer) while it runs |
 | Earth Engine | your own Google account with a Cloud project registered for Earth Engine (section 3) |
+| GitHub | a free GitHub account, for the ICESat-2 download (SlideRule logs users in with GitHub; section 3) |
 | Two files of the re-peat repository | `docker/compose.yaml` and `docker/peer.example.env` (download them, or clone the repository) |
 
 ## 2. Folders
@@ -32,11 +33,13 @@ Pick one folder (`REPEAT_DIR`), for example `D:/repeat`. The chain uses these fo
 
 Then, next to `compose.yaml`:
 
-    cp peer.example.env .env       # set REPEAT_DIR and EE_PROJECT in it
+    cp peer.example.env .env       # set REPEAT_DIR, EE_PROJECT and SLIDERULE_GITHUB_TOKEN in it
 
 The commands below assume `compose.yaml` and `.env` are in the current folder (in a clone of re-peat: `cd docker`).
 
-## 3. Earth Engine, once
+## 3. Accounts, once
+
+### Earth Engine
 
 1. Register at https://code.earthengine.google.com/register with your Google account: choose non-commercial use (research or
    education) and create or pick a Cloud project. Its id (e.g. `ee-yourname`) goes into `EE_PROJECT` in `docker/.env`.
@@ -51,6 +54,28 @@ The commands below assume `compose.yaml` and `.env` are in the current folder (i
    It should print `Earth Engine ok: project <yours>, DeltaDTM readable`.
 
 The login stays in `REPEAT_DIR/earthengine/`; keep it private (it gives access to your Google account's Earth Engine).
+
+### SlideRule (ICESat-2)
+
+The DEM correction uses ICESat-2 ground heights, downloaded from SlideRule (slideruleearth.io). Since its server version 5.9
+(2026) SlideRule refuses anonymous requests: every user logs in with a GitHub account, and the chain does that with a GitHub
+personal access token in `SLIDERULE_GITHUB_TOKEN`. Without it the `icesat2` step fails with `Invalid access token` (or
+`SlideRule initialisation failed`).
+
+1. Sign in to GitHub (any free account; make one at https://github.com/signup if needed).
+2. Open https://github.com/settings/tokens/new (Settings, Developer settings, Personal access tokens, Tokens (classic),
+   Generate new token (classic)). Give it a name such as `sliderule`, an expiry date, and tick the scopes SlideRule asks for:
+   `public_repo`, `read:org`, `read:public_key`, `read:user`, and `read:enterprise` (under `admin:enterprise`).
+3. Generate it and copy the token (GitHub shows it once). Put it after `SLIDERULE_GITHUB_TOKEN=` in `docker/.env`.
+4. Check:
+
+       docker compose run --rm chain sliderule-check
+
+   It should print `SlideRule ok: logged in as <your GitHub name>`.
+
+The token is a password to your GitHub account: keep `.env` private, never commit it or paste it in a chat, and give it an
+expiry date. When it expires, make a new one and replace it in `.env`. A plain GitHub account is enough (SlideRule's "guest"
+level: public cluster, with a rate limit); KHG whose ICESat-2 points are already in `data/icesat2/` skip the download.
 
 ## 4. Data
 
@@ -120,5 +145,7 @@ download) and the prioritisation (7 min, Sentinel-2). Large KHG take hours. Its 
 
 - The step's log is in `REPEAT_DIR/khg/<folder>/logs/pipeline_<step>[_<dem>].log`; the last lines say why.
 - `Earth Engine init failed`: run `ee-check`; log in again with `ee-auth` if the login expired.
+- `Invalid access token`, `SlideRule initialisation failed` or `SlideRule login ... failed` in the `icesat2` log: run
+  `sliderule-check`; set or renew `SLIDERULE_GITHUB_TOKEN` in `.env` (section 3).
 - A timeout from a download service: run the same command again (the chain resumes).
 - Out of memory (the container stops without a message): give Docker Desktop more memory.

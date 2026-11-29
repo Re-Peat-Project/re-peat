@@ -62,7 +62,8 @@ Water pumped into a canal with no holding block downstream drains away within da
 
 | Symptom | Likely cause | What to do |
 |---|---|---|
-| "no ground points available" | SlideRule unreachable, no coverage, strict filters | check network; widen `t0`/`t1`; add `gedi_l2a`; use local points |
+| "Invalid access token" / "SlideRule initialisation failed" | SlideRule needs a GitHub login since v5.9 | set `SLIDERULE_GITHUB_TOKEN` (docs/22, section 3) |
+| "no ground points available" | SlideRule unreachable, no login, no coverage, strict filters | check network; widen `t0`/`t1`; add `gedi_l2a`; use local points |
 | "pyproj could not apply the geoid model" | PROJ grid not downloadable | `datum.mode: raster` with a geoid GeoTIFF, or `constant` for tests |
 | A cloud layer "unavailable" in the log | service moved or unreachable | check the URL template in config; use the layer's `local` option; or drop a prepared GeoTIFF into the cache |
 | Only 1–3 sub-KHG | mapped channels don't enclose areas and DEM streams failed | check the log for "DEM stream network failed"; set `use_dem_streams: true`, lower `stream_threshold_km2`, or set `outlet_order` |

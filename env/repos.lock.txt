@@ -1,7 +1,7 @@
-# commit of each module repository (tools/khg_pipeline.py setup --lock), 2026-11-19
+# commit of each module repository (tools/khg_pipeline.py setup --lock), 2026-11-19; repeat-common and repeat-dem moved to their SlideRule login commits on 2026-11-29
 # setup --clone checks these out; setup reports repositories on another commit
-repeat-common 7e723250e023001b5be6016f2547713d85aeb3c6
-repeat-dem 4d464000579b8387a76b74ee054a124d3a0ae846
+repeat-common 81bf2794ca6696588c1c9c369fd7b920e5f0e666
+repeat-dem 5bd256a9552d1c811022109b932d9407e0a86d2f
 repeat-delineation d5e7b54116a8118419519a6f5476984dae22f184
 repeat-neraca 6bb731ee1d5434da1ed815070deccaf5cfafd61d
 repeat-prioritisation 1fefdf5cc45c25538a54141cef25048a674747e0
