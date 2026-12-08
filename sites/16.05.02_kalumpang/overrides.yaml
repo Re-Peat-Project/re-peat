@@ -1,0 +1,5 @@
+# KHG Sungai Kalumpang (KHG.16.05.02): hand-written exceptions to the generated khg.yaml and to pipeline.yaml (khgconf.load merges them).
+# Each entry: what, why, when. `init` never rewrites this file.
+dems:
+  deltadtm:
+    skip: ""   # DeltaDTM covers 76.1 % of the KHG (it maps only land below about 10 m), under the 90 % minimum; run anyway, owner's decision 2026-11-27

@@ -1,5 +1,5 @@
 # KHG Sungai Melawi - Sungai Sirai (KHG.61.05.18): generated facts of the full RE-PEAT chain for this KHG; shared settings in re-peat/pipeline.yaml.
-# Written by `python tools/khg_pipeline.py init` on 2026-11-08 from the data found then (sites/khg_availability.csv, 01_dem/inputs/manifest.csv).
+# Written by `python tools/khg_pipeline.py init` on 2026-11-22 from the data found then (sites/khg_availability.csv, 01_dem/inputs/manifest.csv).
 # Do not edit: init rewrites it. Exceptions go in overrides.yaml next to this file (with a reason and a date).
 #   dems.<dem>.skip      the variant does not run, with the reason; planned: true until the dem_inputs step has clipped the DEM
 #   peat_depth.source    modelled raster, FEG 50k classes, BBSDLP classes or PEATGRIDS (low confidence); the local_inputs step writes
@@ -17,16 +17,15 @@ khg:
   utm_epsg: 32749
 dems:
   lidar:
-    planned: true
-    cover_pct: 0.0
     skip: no LiDAR in the data folder covers the KHG
   deltadtm:
-    planned: true
-    cover_pct: 0.0
-    skip: covers 0.0 % of the KHG (< 90 %, sites/khg_availability.csv)
+    skip: no deltadtm clip (see 01_dem/inputs/manifest.csv)
   demnas:
-    planned: true
+    product: demnas
+    clip: ${REPEAT_KHG}/61.05.18_melawi_sirai/01_dem/inputs/demnas.tif
     cover_pct: 100.0
+    sources:
+    - ${REPEAT_DATA}/dem/demnas_tiles/DEMNAS_1515-53_v1.0.tif
 peat_depth:
   source: PEATGRIDS (low confidence)
   scale: 0.01

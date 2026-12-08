@@ -1,0 +1,5 @@
+# KHG Pulau Labu (KHG.14.05.03): hand-written exceptions to the generated khg.yaml and to pipeline.yaml (khgconf.load merges them).
+# Each entry: what, why, when. `init` never rewrites this file.
+dems:
+  deltadtm:
+    skip: ""   # DeltaDTM covers 89.9 % of the KHG, under the 90 % minimum; run anyway, owner's decision 2026-11-22
