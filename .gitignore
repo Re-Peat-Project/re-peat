@@ -56,3 +56,10 @@ reports/**/technical_example/
 # team deck reviewed on 13 Nov 2026 and its review note: internal team material, kept local
 docs/reference/Canal Blocking for Peatland Restoration 131126.pdf
 docs/reference/canal_blocking_review_20261113.md
+
+# not for the public repo: BPGMN comparison tables and the user's edited report copies (kept locally)
+docs/reference/bpgmn_*
+tools/recap337/report/edits_dany/
+
+# Google Drive IDs of the deliveries (see tools/recap337/drive_ids.py)
+tools/recap337/drive_ids.local.json

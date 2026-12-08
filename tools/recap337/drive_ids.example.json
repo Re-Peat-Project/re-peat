@@ -1,0 +1,22 @@
+{
+ "finished_run": "<Drive file or folder ID>",
+ "zip_14.08.04": "<Drive file or folder ID>",
+ "shared_root": "<Drive file or folder ID>",
+ "shared_short_link": "https://s.id/...",
+ "shared_laporan": "<Drive file or folder ID>",
+ "shared_keterangan": "<Drive file or folder ID>",
+ "shared_paparan": "<Drive file or folder ID>",
+ "shared_rekap": "<Drive file or folder ID>",
+ "shared_gpkg": "<Drive file or folder ID>",
+ "shared_kawasan_csv": "<Drive file or folder ID>",
+ "shared_sekat_csv": "<Drive file or folder ID>",
+ "shared_kamus_csv": "<Drive file or folder ID>",
+ "shared_laporan_docx": "<Drive file or folder ID>",
+ "shared_profil_khg": "<Drive file or folder ID>",
+ "paket_20261206": "<Drive file or folder ID>",
+ "paket_20261207": "<Drive file or folder ID>",
+ "paket_20261207_bpgmn": "<Drive file or folder ID>",
+ "paket_20261207_klh": "<Drive file or folder ID>",
+ "team_laporan_20261208": "<Drive file or folder ID>",
+ "team_laporan": "<Drive file or folder ID>"
+}

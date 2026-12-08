@@ -1,0 +1,210 @@
+{
+ "n_khg": 337,
+ "luas_ha": 17592468.0,
+ "n_kat": {
+  "1": 278,
+  "2": 9,
+  "3": 49,
+  "5": 1
+ },
+ "luas_kat": {
+  "1": 16757979.0,
+  "2": 114920.0,
+  "3": 719130.0,
+  "5": 439.0
+ },
+ "dem": {
+  "deltadtm": 277,
+  "demnas": 7,
+  "lidar": 3,
+  "rmse_lintasan_m": {
+   "DEMNAS asli": 1.846893310546875,
+   "DeltaDTM asli": 0.8544912338256836,
+   "DEMNAS terkoreksi": 1.6977914571762085,
+   "DeltaDTM terkoreksi (dipakai)": 0.8270463347434998
+  }
+ },
+ "sekat_terhitung": 8694.0,
+ "sekat_perkiraan": 41966.0,
+ "sekat_perkiraan_awal": 81149.0,
+ "sekat_di_luar_khg": 242.0,
+ "biaya_di_luar_khg_miliar": 0.0,
+ "sekat_di_luar_khg_tetangga": 135,
+ "anggaran": 14206.424659884,
+ "anggaran_low": 12198.326694383999,
+ "anggaran_high": 15960.682284856,
+ "anggaran_awal": 17911.575614634,
+ "komponen": {
+  "biaya_sekat_terhitung_miliar": 803.2400855000001,
+  "biaya_sekat_perkiraan_miliar": 3914.1451345000005,
+  "biaya_penimbunan_miliar": 6865.170256,
+  "biaya_revegetasi_miliar": 2560.8173800000004,
+  "biaya_sumur_bor_miliar": 61.83241050000001,
+  "biaya_pompa_miliar": 1.219393384
+ },
+ "rpha_median_juta": 0.8259641384836016,
+ "rpha_q1_juta": 0.3574231802407376,
+ "rpha_q3_juta": 1.3615130954770416,
+ "slope_ratio_median": 2.490931696809596,
+ "n_slope": 259,
+ "slope_px_median_m_km": 0.9988117963075,
+ "slope_1km_median_m_km": 0.42417038811569996,
+ "tipe": {
+  "A": {
+   "n": 45,
+   "k1": 36,
+   "anggaran": 830.754875,
+   "sekat": 3215.0
+  },
+  "B": {
+   "n": 79,
+   "k1": 77,
+   "anggaran": 9333.157927928,
+   "sekat": 28612.0
+  },
+  "C": {
+   "n": 150,
+   "k1": 128,
+   "anggaran": 3895.8456519560004,
+   "sekat": 17877.0
+  },
+  "D": {
+   "n": 1,
+   "k1": 0,
+   "anggaran": 0.0,
+   "sekat": 0.0
+  },
+  "E": {
+   "n": 62,
+   "k1": 37,
+   "anggaran": 146.666205,
+   "sekat": 956.0
+  }
+ },
+ "bpgmn": {
+  "n": 81,
+  "n_k1": 80,
+  "sekat_bpgmn": 138011.0,
+  "timbun_bpgmn": 936.0,
+  "target_ha": 1402384.0,
+  "sekat_kami": 29298.0,
+  "terhitung": 3699.0,
+  "perkiraan": 25599.0,
+  "anggaran": 9912.177464428
+ },
+ "deficit_khg": 93,
+ "perkiraan_kat2": 80.0,
+ "et_sumber_det": {
+  "MOD16": 276,
+  "WaPOR v3": 11
+ },
+ "defisit_ex1": {
+  "defisit_2026_mm": 115.273,
+  "defisit_2026_juta_m3": 231.958660468,
+  "stasiun_sitmat": 12.0
+ },
+ "15.05-07-10.01": {
+  "Nama KHG": "Sungai Mendahara - Sungai Batanghari",
+  "Provinsi": "Jambi",
+  "Luas (ha)": 201383.0,
+  "pump_dem": "deltadtm",
+  "sekat_terhitung": 114.0,
+  "sekat_perkiraan": 545.0,
+  "sekat_perkiraan_awal": 1034.0,
+  "kemiringan_piksel": 0.0009754017810337,
+  "kemiringan_1km": 0.0002772280904981,
+  "jarak_sekat_awal_m": 410.0874201563305,
+  "jarak_sekat_m": 1442.8552289964375,
+  "anggaran_miliar": 272.3772395,
+  "anggaran_low_miliar": 241.901779,
+  "anggaran_high_miliar": 302.206427,
+  "biaya_sekat_terhitung_miliar": 11.5147255,
+  "biaya_sekat_perkiraan_miliar": 58.51689,
+  "biaya_penimbunan_miliar": 195.647438,
+  "biaya_revegetasi_miliar": 6.54126,
+  "biaya_sumur_bor_miliar": 0.156926,
+  "tipe_nasional": "B",
+  "intervensi_nasional": "pembasahan dan revegetasi",
+  "peringkat_urgensi_337": 62.0,
+  "bpgmn_82": "ya",
+  "bpgmn_sekat": 915.0,
+  "canal_primer_km": 860.4784082194051,
+  "canal_sekunder_km": 1338.4113017534903,
+  "canal_tersier_km": 2389.736251173882
+ },
+ "62.01.05": {
+  "Nama KHG": "Sungai Kumai - Sungai Sekonyer",
+  "Provinsi": "Kalimantan Tengah",
+  "Luas (ha)": 14308.0,
+  "pump_dem": "deltadtm",
+  "sekat_terhitung": 112.0,
+  "sekat_perkiraan": 368.0,
+  "sekat_perkiraan_awal": 882.0,
+  "kemiringan_piksel": 0.0019185552373528,
+  "kemiringan_1km": 0.0004583639436297,
+  "jarak_sekat_awal_m": 208.49021816641329,
+  "jarak_sekat_m": 872.6689905676062,
+  "anggaran_miliar": 53.256551,
+  "anggaran_low_miliar": 48.99071,
+  "anggaran_high_miliar": 57.522514,
+  "biaya_sekat_terhitung_miliar": 9.756954,
+  "biaya_sekat_perkiraan_miliar": 33.631081,
+  "biaya_penimbunan_miliar": 9.754388,
+  "biaya_revegetasi_miliar": 0.0,
+  "biaya_sumur_bor_miliar": 0.114128,
+  "tipe_nasional": "C",
+  "intervensi_nasional": "pembasahan dan revegetasi",
+  "peringkat_urgensi_337": 237.0,
+  "bpgmn_82": "tidak",
+  "bpgmn_sekat": null,
+  "canal_primer_km": 67.0681507211805,
+  "canal_sekunder_km": 159.00909463246165,
+  "canal_tersier_km": 321.78400369693617
+ },
+ "neraca": {
+  "P": 238.30421293272371,
+  "I": 0.142,
+  "ET": 118.07321293272372,
+  "NA": 61.856,
+  "int_mm": 33.83919823644676,
+  "runoff_mm": 24.53580176355323,
+  "n_sub": 29,
+  "bulan_defisit": [
+   "Jul"
+  ],
+  "defisit_min": 2.0,
+  "defisit_max": 2.875
+ },
+ "profil": {
+  "panjang_km": 11.507487556853928,
+  "n_sekat": 9,
+  "n_kontur": 7,
+  "n_maks": 1,
+  "kelas": "Kanal Primer",
+  "naik_m": 1.436320722552742
+ },
+ "terhitung": {
+  "canal_id": "C00690",
+  "usulan": 243,
+  "terpilih": 114,
+  "share_kept": 0.901,
+  "rise_all_m2": 108147,
+  "rise_kept_m2": 97425,
+  "eksisting": 102,
+  "subkhg": 5,
+  "opt_n": 10,
+  "opt_method": "sa",
+  "opt_vs_random": 4.653029290671358,
+  "opt_share": 0.0944719333553222
+ },
+ "contoh1": {
+  "n_sub": 30,
+  "n_rinci": 5,
+  "eksisting": 417
+ },
+ "contoh2": {
+  "n_sub": 13,
+  "n_rinci": 5,
+  "eksisting": 37
+ }
+}

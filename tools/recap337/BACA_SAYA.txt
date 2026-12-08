@@ -1,0 +1,44 @@
+RE-PEAT: Hasil analisis 337 KHG prioritas KLH untuk BPGMN
+Tim GIS RE-PEAT, Departemen Teknik Geodesi, Universitas Gadjah Mada
+
+Isi folder
+
+1_Rekap/Rekap_337_KHG_RE-PEAT.xlsx
+  Ringkasan          Kategori hasil, anggaran menurut komponen, hasil menurut tipe prioritas nasional dan 82 KHG BPGMN, catatan.
+  Rincian 337 KHG    Satu baris per KHG: kategori hasil, tipe dan intervensi prioritas nasional, keanggotaan 82 KHG BPGMN,
+                     panjang kanal, sekat terhitung dan sekat perkiraan, biaya per komponen, anggaran, rencana BPGMN,
+                     skor prioritas nasional, dan tautan ke berkas hasil lengkap tiap KHG di Google Drive.
+  Kendala dan tindak lanjut, Per provinsi, Kamus data.
+
+2_Spasial/RE-PEAT_337KHG_spasial.gpkg  (GeoPackage, EPSG:4326; buka dengan QGIS atau ArcGIS Pro)
+  khg_337          Batas 337 KHG dengan atribut rekap
+  sub_khg          Sub-KHG: kelas prioritas, skor, intervensi yang disarankan, desain rinci
+  kanal            Kanal di dalam KHG (primer, sekunder, tersier)
+  sekat_terhitung  Sekat terhitung: lokasi dari model desain sekat
+  sekat_perkiraan  Sekat perkiraan: aturan IPG KLH per kanal; lokasi indikatif
+  sekat_di_luar_khg  Usulan sekat yang jatuh di luar batas KHG-nya; tidak dihitung dalam jumlah dan anggaran
+  sekat_eksisting  Sekat yang sudah ada (infrastruktur BRGM)
+  ruas_terbasahi   Ruas kanal yang muka airnya dinaikkan sekat terhitung
+  pompa, rute_pompa  Stasiun dan rute pompa (KHG yang menjalankan modul pompa)
+  kamus_data       Penjelasan setiap lapisan dan kolom
+  Setiap fitur memuat khg_code dan khg_nama, sehingga tiap lapisan dapat disaring per KHG.
+  Di QGIS, setiap lapisan terbuka dengan simbol bawaan (gaya tersimpan di dalam GeoPackage).
+
+2_Spasial/Sekat_337_KHG.csv
+  Semua sekat (terhitung dan perkiraan) dengan koordinat lon/lat, untuk pengguna tanpa perangkat GIS.
+
+3_Laporan/Laporan_Metodologi_337_KHG_RE-PEAT.docx
+  Laporan metodologi, asumsi, dan keterbatasan.
+
+Dua jenis sekat
+  Sekat terhitung  Ditempatkan oleh model desain sekat dari profil muka tanah kanal dan kenaikan muka air kanal,
+                   di sub-KHG yang dianalisis rinci. Jumlah dan lokasinya dapat dipakai untuk perencanaan.
+  Sekat perkiraan  Untuk sub-KHG yang tidak didesain rinci: aturan kebutuhan sekat KLH (IPG) diterapkan per kanal,
+                   satu sekat setiap muka tanah berubah 0,4 m, paling jauh tiap 2 km, ditambah satu sekat outlet
+                   per jaringan kanal. Lokasinya indikatif dan perlu ditetapkan lewat desain atau survei lapangan.
+
+Catatan penting
+  Anggaran memakai harga Perdirjen PPKL P.16/2022 dan belum mencakup pemeliharaan, pendampingan, pemantauan,
+  mobilisasi, dan penyesuaian harga sejak 2022, sehingga merupakan batas bawah.
+  Berkas budget.csv di dalam zip hasil tiap KHG di Drive memuat jumlah sekat perkiraan sebelum koreksi;
+  angka yang berlaku adalah angka di Excel dan GeoPackage ini.
