@@ -1,6 +1,7 @@
 """Catalogue every file in the _data folder: one row per vector layer, raster or other file.
 
     python tools/catalog_data.py [DATA_DIR]      # DATA_DIR defaults to $REPEAT_DATA, then ../_data
+    python tools/catalog_data.py [DATA_DIR] --files <relative-path> [<relative-path> ...]
 
 Writes sites/data_catalog.csv (the table) and docs/14-data-catalog.md (the same, readable).
 Rerunning refreshes the technical columns and keeps the hand-written ones
@@ -12,9 +13,9 @@ the CRS and resolutions found, the union of the extents and the file names. Use 
 near-identical per-KHG files.
 Needs pyogrio, rasterio, pandas.
 """
+import argparse
 import contextlib
 import os
-import sys
 from datetime import date
 from pathlib import Path
 
@@ -113,9 +114,9 @@ def collapse(df, rules):
     return pd.concat([df[~drop], pd.DataFrame(out)], ignore_index=True).reindex(columns=AUTO)
 
 
-def scan(data):
+def scan(data, files=None):
     out = []
-    for f in sorted(p for p in data.rglob("*") if p.is_file()):
+    for f in sorted(files if files is not None else (p for p in data.rglob("*") if p.is_file())):
         ext = f.suffix.lower()
         rel = f.relative_to(data).as_posix()
         if ext in SKIP_EXT or rel.startswith("raw/"):   # raw/ holds downloads kept for provenance; the products are listed
@@ -136,26 +137,39 @@ def scan(data):
             rows = [{"layer": "", "kind": "unreadable", "format": ext.lstrip("."), "geometry": str(e)[:100]}]
         out += [{**common, **r} for r in rows]
     df = pd.DataFrame(out).reindex(columns=AUTO)
-    if COLLAPSE.exists():
+    if files is None and COLLAPSE.exists():
         rules = [(r.prefix, int(r.depth)) for r in pd.read_csv(COLLAPSE).itertuples()]
         df = collapse(df, rules)
     return df
 
 
 def main():
-    data = Path(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("REPEAT_DATA") or HUB.parent / "_data")
-    new = scan(data).fillna("")
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("data", nargs="?", type=Path, default=Path(os.environ.get("REPEAT_DATA") or HUB.parent / "_data"))
+    ap.add_argument("--files", nargs="+", help="refresh the named files and keep other catalogue rows")
+    a = ap.parse_args()
+    data = a.data.resolve()
+    files = sorted({(data / p).resolve() for p in a.files}) if a.files else None
+    if files and any(not f.is_relative_to(data) or not f.is_file() for f in files):
+        ap.error("--files requires existing files inside the data directory")
+    paths = {f.relative_to(data).as_posix() for f in files or []}
+    collapsed = tuple(r.prefix.strip("/") + "/" for r in pd.read_csv(COLLAPSE).itertuples()) if COLLAPSE.exists() else ()
+    if any(p.startswith(("raw/", *collapsed)) or Path(p).suffix.lower() in SKIP_EXT for p in paths):
+        ap.error("--files requires individually catalogued files")
+    new = scan(data, files).fillna("")
     key = ["path", "layer"]
     if CSV.exists():
         old = pd.read_csv(CSV, dtype=str).fillna("")
+        untouched = old[~old["path"].isin(paths)] if files else old.iloc[:0]
+        if files:
+            old = old[old["path"].isin(paths)]
         merged = new.merge(old[key + MANUAL], on=key, how="left").fillna("")
         gone = old.merge(new[key], on=key, how="left", indicator=True)
         gone = gone[gone["_merge"] == "left_only"].drop(columns="_merge")
-        pre = tuple(r.prefix.strip("/") + "/" for r in pd.read_csv(COLLAPSE).itertuples()) if COLLAPSE.exists() else ()
-        gone = gone[~gone["path"].str.startswith(pre) | gone["path"].str.endswith("/*")] if pre else gone
+        gone = gone[~gone["path"].str.startswith(collapsed) | gone["path"].str.endswith("/*")] if collapsed else gone
         gone = gone[~gone["path"].str.lower().str.endswith(tuple(SKIP_EXT))]
         gone["status"] = np.where(gone["kind"].isin(["cloud", "external"]), gone["status"], "missing")   # cloud datasets are catalogued by hand and are not files in _data
-        merged = pd.concat([merged, gone], ignore_index=True)
+        merged = pd.concat([merged, gone, untouched], ignore_index=True)
     else:
         merged = new.assign(**{c: "" for c in MANUAL})
     merged = merged[AUTO + MANUAL].sort_values(key, kind="stable")

@@ -81,12 +81,14 @@ class Ctx:
 
     def icesat2(self) -> Path | None:
         loc = self.local("icesat2_atl08.gpkg")
-        if loc:
-            return loc
         key = lambda n: self.K.slug(n).replace("_", "")      # fetch_icesat2 drops the spaces inside a name (PulauBengkalis)
         hits = [f for f in glob.glob(str(self.s.data / "icesat2" / "atl08_*.gpkg"))
                 if key(Path(f).stem[6:].rsplit("_", 1)[0]) == key(self.name)]
-        return Path(hits[0]) if hits else None
+        hit = Path(hits[0]) if hits else None
+        # the local copy stands in for the data file (folder handed to a peer), unless the icesat2 step fetched a newer one
+        if loc and (hit is None or hit.stat().st_mtime <= Path(loc).stat().st_mtime):
+            return loc
+        return hit
 
 
 def _write(path: Path, header: str, body: dict) -> Path:
@@ -265,7 +267,8 @@ class Neraca(Step):
     def commands(self, c):
         n = c.st["neraca"]
         return [("main", ["-m", "repeat_neraca.batch", "--khg", c.code, "--dem", c.dem, "--rain", n["rain"], "--et", ",".join(n["et"]),
-                          "--start", n["start"], "--end", n["end"], "--workers", str(n["workers"])], HUB)]
+                          "--start", n["start"], "--end", n["end"], "--workers", str(n["workers"]), "--source", n.get("source", "gee"),
+                          "--chirps-sources", ",".join(n.get("chirps_sources") or ["iri", "chc"])], HUB)]
 
 
 class Deficit(Step):

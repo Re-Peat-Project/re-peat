@@ -170,6 +170,11 @@ class Neraca(_M):
     start: dt.date = F(en="Start date", id="Tanggal mulai", desc="First day of the balance")
     end: dt.date = F(en="End date (exclusive)", id="Tanggal akhir (eksklusif)", desc="First day after the last complete dekad")
     workers: int = F(en="Parallel requests", id="Permintaan paralel", ge=1, le=32, desc="Parallel Earth Engine requests")
+    source: Literal["gee", "open"] = F("gee", en="Rain and ET source", id="Sumber hujan dan ET",
+                                       desc="Earth Engine, or the open archives (IRI CHIRPS, FAO WaPOR, LP DAAC MOD16, ESA WorldCover); same inputs")
+    chirps_sources: list[Literal["iri", "chc"]] = F(["iri", "chc"], en="CHIRPS servers (open route)", id="Server CHIRPS (rute terbuka)",
+                                                     min_length=1, desc="Open route: CHIRPS servers tried in order (IRI Data Library, "
+                                                     "UCSB CHC); a server that fails is skipped for the rest of the run; one name turns the fallback off")
     window: tuple[dt.date, dt.date] = F(en="Deficit window", id="Jendela defisit", desc="SiTMAT window of the KHG deficit")
     deficit: NeracaDeficit = F(default_factory=NeracaDeficit, en="KHG deficit", id="Defisit KHG",
                                desc="repeat-neraca's deficit section, written to the deficit step's neraca.yaml")

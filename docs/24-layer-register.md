@@ -75,6 +75,14 @@ The layers the prioritisation rests on, with provenance and evidence. Source: `s
 | hotspots_viirs | `hotspot_viirs_snpp_2012_2025.gpkg`<br>FIRMS VIIRS S-NPP 375 m active fires, 2012-2025 |  | NASA FIRMS | 2012-2025 | 375 m | source layer | fire history |
 | hotspots_modis_2026 | `hotspots_modis_2026.gpkg`<br>MODIS hotspots of the current year: KLH's file to its last date, then NASA FIRMS near-real-time (one schema) | acq_date, confidence, level, frp, month, source | KLH (Direktorat PKHL) and NASA FIRMS; spliced by RE-PEAT | to 2026-10-31 | 1 km pixels | derived | urgency: u_hotspot_now; dashboard monthly charts |
 
+### SiPongi totals and SIGAP burned-area map
+
+On 24 November 2026, the [SiPongi Kemenhut burned-area page](https://sipongi.gakkum.kehutanan.go.id/indikasi-luas-kebakaran) offered Excel exports and used public JSON endpoints for [`provinsi`](https://opsroom.sipongidata.my.id/api/list/luas-kebakaran/provinsi?tahunAwal=2025&tahunAkhir=2026) and [`kabupaten`](https://opsroom.sipongidata.my.id/api/list/luas-kebakaran/kabupaten?provinsi=all&tahunAwal=2025&tahunAkhir=2026). These return hectares by administrative unit with Mendagri codes. The test returned 38 provinces and 514 districts or cities. The response field `last` said July 2026 for provinces and June 2026 for districts, so verify the reporting window before comparing totals. SiPongi asks that reused data be attributed to **SIPONGI KEMENHUT**.
+
+The [official SIGAP map](https://geoportal.planologi.kehutanan.go.id/portal/apps/experiencebuilder/experience/?id=46d3d0cc19504604ade2064c7341d2c2) lists a [January–July 2026 burned-area layer](https://geoportal.planologi.kehutanan.go.id/server/rest/services/Peta_Interaktif_2026/Areal_Kebakaran_Hutan_dan_Lahan_Periode_Berjalan/MapServer). The service returned a rendered PNG through `export`. The public polygon feature and count queries returned an unsupported-operation error. The image can be used as a display overlay. Calculating hectares by KHG requires the underlying polygons.
+
+The [SIGAP service metadata](https://geoportal.planologi.kehutanan.go.id/server/rest/services/Peta_Interaktif_2026/Areal_Kebakaran_Hutan_dan_Lahan_Periode_Berjalan/MapServer?f=pjson) describes a 1:50,000 product mapped from Landsat 8, Landsat 9 and Sentinel-2 imagery and checked against hotspots and field observations. The service metadata does not establish the lineage of `burnt_area_2015_2026_Indonesia.gpkg`. The delivered file records annual burn flags and burn frequency, with no sensor or production method in its metadata.
+
 ## Hydrology
 
 | id | layer | fields used | producer | version | scale | verification | used for |

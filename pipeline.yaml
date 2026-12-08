@@ -78,6 +78,8 @@ neraca:                             # repeat-neraca batch per variant
   start: "2018-01-01"
   end: "2026-10-01"                 # exclusive; the first day after the last complete dekad of every product (as the 2026-10 runs)
   workers: 8                        # parallel Earth Engine requests (years); output identical to 4
+  source: gee                       # gee | open: rain and ET from the open archives (repeat_common.fetch_open_balance) when Earth Engine is unavailable
+  chirps_sources: [iri, chc]        # open route: CHIRPS servers tried in order (IRI Data Library, UCSB CHC); [chc] or [iri] turns the fallback off
   window: ["2026-04-01", "2026-10-15"]   # the KHG deficit: SiTMAT window
   deficit:                          # repeat-neraca's deficit section (repeat_neraca.deficit); empty keys keep the module defaults
     dz_no_obs_cm: null              # KHG without SiTMAT: null skips the deficit; a number (cm) or `observed` assumes the drop
