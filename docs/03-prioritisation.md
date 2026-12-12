@@ -138,6 +138,18 @@ sekat_tambahan         = Ns − ns        (first estimate of blocks to build)
 
 `kebutuhan_sekat.csv` sums these by KHG and class: a first, rough basis for a budget. Category B doubling the spacing is our reading of the 2021 report's "adequate" category; check before quoting.
 
+The same rule places the estimated blocks (`sekat perkiraan`) of the 337-KHG recap (`re-peat/tools/recap337/sekat_estimate_place.py`): one block at the canal outlet, then one wherever the land along the canal has changed by 0.4 m, and one after 2 km of canal with no 0.4 m change (`alasan` = `outlet`, `contour`, `max_spacing`). The modelled blocks (`sekat terhitung`) come from repeat-pump stage 7 and do not use this rule.
+
+#### Why flat canals still get blocks, and where the spacing limits come from
+
+- **A canal drains whatever its slope.** Without a block the canal water runs to the outlet, and the peat beside it drains toward the canal level. Beside the unblocked Kalampangan canal (Central Kalimantan) the dry-season water table was 0.88 m deep at 10 m from the canal and 0.33 m at 1,000 m (Ritzema et al. 2014, Catena 114: 11-20, Table 4).
+- **Blocks do not store water for long.** Ritzema (Alterra-ILRI, p. 6): "Structures act as barriers to prevent the flow but water cannot be stored for long periods as it will seep away through the surrounding peat. Computer simulations show that a cascade of closely spaced dams is most effective for water control." Ritzema et al. 2014 record dams damaged by seepage under and along their sides.
+- **Flat on the DEM is not flat on the ground.** Without LiDAR, the processed DeltaDTM gets height differences over 1 km wrong by 0.47 m (Sugihan-Lumpur) and 0.64 m (Mendahara-Batanghari), more than the 0.4 m step. A canal that crosses no 0.4 m contour on the DEM may still slope.
+- **2 km.** Ritzema (Alterra-ILRI, p. 6-7, citing Beekman 2006): "The distance between the structures depends on the gradient of the peat dome. In the central part of the dome, the slope is often less than 0.5 m km-1, increasing to more than 2 m km-1 near the edges. Consequently, the distance between structures in the central part of the dome can be as far apart as 1 to 2 km, but this must be much less towards the edges." With 0.4 m per block, 0.4 / s reaches 2 km at a slope of 0.2 m/km; on flatter canals the formula would give longer spacings, up to infinity on a level canal, so 2 km takes the upper end of Ritzema's range as the cap. The source gives 1-2 km as how far apart structures can be at a dome centre; it does not derive a value for a level canal. The value was set in the code without a citation; this passage is its published support.
+- **±500 m.** Panduan Teknis GIS Rewetting KLH, step 3.3: canals are cut into segments of at most 500 m, "sejalan dengan syarat jarak antarsekat kanal ±500 m" (`JARAK_MIN` 500 m in its table of parameters). The guide states it as a requirement and gives no physical reason. repeat-pump uses it as `sekat.max_spacing_m` and `sekat.min_new_spacing_m` (`repeat-pump/configs/proposed_defaults.yaml`).
+
+Source: Ritzema, H.P., The role of drainage in the wise use of tropical peatlands, Alterra-ILRI, Wageningen, https://edepot.wur.nl/386 (no printed date; the PDF metadata gives 2007). Quotes checked against the PDF on 2026-12-11. Explainer figure for the team: `_slides/img/sekat_kanal_datar.png` (`_slides/sekat_datar_fig.py`).
+
 ### Extra attributes (not scored)
 
 | Field | Meaning |

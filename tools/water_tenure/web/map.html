@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Water by land holder – glyph maps</title>
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<style>
+  html, body { margin: 0; background: #fff; font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #222; }
+  #page { width: 1800px; height: 1100px; position: relative; overflow: hidden; }
+  #head { position: absolute; left: 28px; top: 18px; width: 1740px; }
+  #head h1 { font-size: 26px; margin: 0 0 4px; font-weight: 700; }
+  #head p { font-size: 15px; margin: 0; color: #444; }
+  #map { position: absolute; left: 0; top: 92px; width: 1300px; height: 960px; }
+  #over { position: absolute; left: 0; top: 92px; width: 1300px; height: 960px; pointer-events: none; }
+  #side { position: absolute; left: 1320px; top: 104px; width: 450px; font-size: 14px; line-height: 1.35; }
+  #side h3 { font-size: 14.5px; margin: 18px 0 6px; font-weight: 700; }
+  #side h3:first-child { margin-top: 0; }
+  .cls { display: flex; align-items: center; margin: 2px 0; }
+  .sw { width: 34px; height: 16px; margin-right: 10px; border: 1px solid #c8c8c8; }
+  .note { color: #555; font-size: 13px; }
+  .warn { color: #8a3b12; font-size: 13px; font-weight: 600; }
+  #foot { position: absolute; left: 28px; top: 1062px; width: 1740px; font-size: 12px; color: #666; }
+  #tbl { display: none; position: absolute; left: 1795px; top: 104px; width: 510px; font-size: 13px; }
+  #tbl h3 { font-size: 14.5px; margin: 0 0 6px; }
+  #tbl table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  #tbl th { font-size: 11.5px; font-weight: 600; text-align: right; padding: 2px 5px; border-bottom: 1.5px solid #444; vertical-align: bottom; line-height: 1.15; }
+  #tbl td { text-align: right; padding: 1.5px 5px; border-bottom: 1px solid #e6e6e6; }
+  #tbl td.no { font-weight: 700; text-align: center; }
+  #tbl th:first-child { text-align: center; }
+  #tbl th.lic { color: #d95f02; } #tbl th.for { color: #1b7837; } #tbl th.apl { color: #b8860b; } #tbl th.dm { color: #7b3294; }
+  #tbl .sq { display: inline-block; width: 14px; height: 12px; border: 1px solid #bbb; vertical-align: middle; }
+  #tbl .note { color: #555; font-size: 12px; margin-top: 6px; }
+  #key { display: block; width: 450px; height: 150px; }
+  /* slide mode: CSS px = 1/100 inch on the slide (box 12,4 x 5,5 in), rendered at 4x */
+  body.slide #page { width: 1090px; height: 550px; }
+  body.slide #head, body.slide #foot { display: none; }
+  body.slide #map, body.slide #over { top: 0; width: 650px; height: 550px; }
+  body.slide #side { left: 665px; top: 6px; width: 420px; font-size: 14px; line-height: 1.28; }
+  body.slide #side h3 { font-size: 15px; margin: 12px 0 4px; }
+  body.slide #side h3:first-child { margin-top: 0; }
+  body.slide .note, body.slide .warn { font-size: 12.5px; }
+  body.slide .sw { width: 30px; height: 14px; margin-right: 8px; }
+  body.slide #key { width: 420px; height: 118px; }
+  body.slide.k-necklace #page { width: 890px; }
+  body.slide.k-necklace #map, body.slide.k-necklace #over { width: 550px; }
+  body.slide.k-necklace #side { left: 565px; width: 320px; }
+  body.slide.k-necklace #key { width: 320px; height: 112px; }
+  .maplibregl-ctrl-attrib { display: none; }
+</style>
+</head>
+<body>
+<div id="page">
+  <div id="head"><h1 id="title"></h1><p id="sub"></p></div>
+  <div id="map"></div>
+  <canvas id="over"></canvas>
+  <div id="side"></div>
+  <div id="tbl"></div>
+  <div id="foot"></div>
+</div>
+<script src="lib/maplibre-gl.js"></script>
+<script type="module" src="map.js"></script>
+</body>
+</html>

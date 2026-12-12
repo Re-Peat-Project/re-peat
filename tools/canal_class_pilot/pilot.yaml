@@ -1,0 +1,59 @@
+# Canal-class pilot: which canals get blocks, and what that does to the 337-KHG design (KLH and World Bank comments, Dec 2026).
+# Written 2026-12-11, BEFORE ANY RESULT. Do not tune on the results; amendments get a dated note below and keep the first outputs.
+#
+# Comments being tested:
+#   1. Primary canals are the transport routes: they must not be blocked (decided by the RE-PEAT GIS lead, 2026-12-11: no block at all
+#      on primary canals, and no backfilling of them either).
+#   2. Primary canals as access in the feasibility analysis (decided: reported only, it does not rank sub-KHG or choose measures).
+#   3. Tertiary canals, the most abundant class (230,740 km of 330,000 km in the 337 KHG), were left out of the design.
+#
+# Settings (repeat-pump topology.canal_classes = classes in the water network; sekat.block_classes = classes that may get new blocks):
+settings:
+  S0: {label: "as delivered: primary + secondary, all blocked", canal_classes: [primer, sekunder], block_classes: null}
+  S1: {label: "primary + secondary, primary left open", canal_classes: [primer, sekunder], block_classes: [sekunder]}
+  S2: {label: "primary + secondary + tertiary, all blocked", canal_classes: [primer, sekunder, tersier], block_classes: null}
+  S3: {label: "primary + secondary + tertiary, primary left open", canal_classes: [primer, sekunder, tersier], block_classes: [sekunder, tersier]}
+
+# Estimated (IPG) blocks in the sub-KHG the run does not design: the cascade of re-peat/tools/recap337/sekat_estimate_place.py on the
+# blockable classes of each setting (KET_KANAL values), in every sub-KHG with a canal-blocking intervention the run did not design.
+estimate_classes:
+  S0: ["Kanal Primer", "Kanal Sekunder"]
+  S1: ["Kanal Sekunder"]
+  S2: ["Kanal Primer", "Kanal Sekunder", "Kanal Tersier"]
+  S3: ["Kanal Sekunder", "Kanal Tersier"]
+
+dems: [lidar, deltadtm]
+# KHG: the three RE-PEAT pilots plus three with LiDAR and much tertiary canal. "lidar" = the KLHK 25 m LiDAR DEM of each KHG, except
+# Pulau Padang (2016 airborne LiDAR, 2 m, averaged to 10 m for this pilot; the chain has no other LiDAR run there) and Saleh-Sugihan
+# (2020 LiDAR at 20 m covers part; the chain's lidar variant is the one in 01_dem/inputs/manifest.csv).
+khg:
+  - 16.02.01_sugihan_lumpur
+  - 16.02-07.01_saleh_sugihan
+  - 15.05-07-10.01_mendahara_batanghari
+  - 14.02-04-05.01_kampar_gaung
+  - 16.06-07.02_ngirawan_sembilang
+  - 14.10.01_pulau_padang
+
+# Every run uses the national pump settings of re-peat/pipeline.yaml (pump.set: 5 highest-priority sub-KHG designed, optimisation on,
+# pumping off) and the current repeat-pump code, on the KHG's own chain outputs (02_delineation, 03_neraca, 04_prioritisation per DEM).
+# Delineation (sub-KHG units) is the same for all four settings of a DEM: it uses primary and secondary canals as outlets.
+output: "${REPEAT_KHG}/<folder>/05_pump/canal_pilot/<dem>/<setting>/"
+
+metrics:   # per KHG x DEM x setting, whole KHG = designed sub-KHG + estimated sub-KHG, as the 337 recap counts
+  - blocks_designed           # stage 7 kept blocks, by canal class
+  - blocks_estimated          # IPG cascade blocks, by canal class
+  - water_held_m2             # stage 7 rise x canal length of the kept blocks (sekat_balance.rise_m2_kept)
+  - canal_closure_km          # backfilling quantity (close_canals units)
+  - budget_mid_idr            # total and by item, at the run's prices (P.16/2022)
+  - per_km                    # blocks and budget per km of blockable canal in the KHG
+
+# Decision rules (fixed now):
+#   R1 (setting effect): the change S_k vs S0 is reported per KHG as a ratio of whole-KHG blocks and budget for each DEM.
+#   R2 (can DeltaDTM stand in for LiDAR when applying a setting to the 337?): YES if, for S1, S2 and S3, the DeltaDTM ratio S_k/S0
+#      is within +-20 % of the LiDAR ratio in at least 5 of the 6 KHG, for both whole-KHG blocks and budget. Otherwise the report
+#      names the KHG and the part (designed, estimated, closure) that differs, and the 337 rerun waits for that to be resolved.
+#   R3 (is the estimate good enough for tertiary canals?): in the designed sub-KHG of S2 and S3, compare the stage 7 kept count with the
+#      cascade estimate run on the same sub-KHG. If the cascade over- or under-counts tertiary blocks by more than 30 % against the
+#      design in 4 of the 6 KHG (LiDAR), the 337 rerun designs more sub-KHG instead of estimating them.
+#   Sanity: S0 must reproduce the delivered design rule; its blocks and budget are listed beside the delivered 337 values (the
+#      delivered runs used the DeltaDTM chain outputs of the Drive/rerun copies, so small differences are expected and named).

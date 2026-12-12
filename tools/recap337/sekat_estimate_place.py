@@ -10,7 +10,8 @@ Method (the IPG rule applied locally, a block cascade):
       whole line, so it comes first in every canal-blocking design;
     - moving upstream, the next block goes where the land has risen dA above the last block, so each block holds water
       up to the foot of the next one (a cascade); the spacing is capped at js_max (2 km) on flat reaches and kept at
-      least js_min (50 m), the same limits the run used;
+      least js_min (50 m), the same limits the run used (why flat canals get blocks and the basis of 2 km:
+      re-peat/docs/03-prioritisation.md, "Metrik IPG");
     - existing blocks on the line (00_inputs blocks within 100 m) count as blocks already placed and reset the cascade.
   The block type follows the canal class: concrete on primary canals, wooden on secondary ones (the run's prices).
   These remain estimated positions for field design: the rule uses land elevation only, not the canal's water levels,
@@ -36,7 +37,18 @@ MIN_LINE_M = 60.0
 OUTLET_MIN_M = 500.0
 EXIST_TOL_M = 100.0
 PRICE = {"sekat_ipg_estimate": (76495000.0, 81604500.0, 86714000.0),            # KSE-3L-P2 wooden, P.16/2022
-         "sekat_ipg_estimate_primary": (119464000.0, 133042000.0, 146620000.0)}  # KSE-PK-P-2 concrete, P.16/2022
+         "sekat_ipg_estimate_primary": (119464000.0, 133042000.0, 146620000.0),  # KSE-PK-P-2 concrete, P.16/2022
+         "sekat_ipg_estimate_tertiary": (41844000.0, 44268000.0, 46692000.0)}    # KSE-2L-P-4 narrow wooden, P.16/2022 (tertiary canals)
+
+
+def _item(cls: str) -> tuple[str, str]:
+    """Budget item and block type of an estimated block on a canal of class `cls` (KET_KANAL text)."""
+    c = cls.lower()
+    if "prim" in c:
+        return "sekat_ipg_estimate_primary", "primary (beton)"
+    if "ters" in c or "tert" in c:
+        return "sekat_ipg_estimate_tertiary", "tertiary (kayu)"
+    return "sekat_ipg_estimate", "standard (kayu)"
 
 
 def cascade(z, step, dA, jmin, jmax, fixed, hyst=0.05):
@@ -62,19 +74,31 @@ def cascade(z, step, dA, jmin, jmax, fixed, hyst=0.05):
 
 
 def one(task):
-    code, src_path, dem = task
+    """task = (code, source folder or zip, dem[, opts]). opts (for method pilots, e.g. tools/canal_class_pilot): pump_rel = folder
+    of the run's budget.csv (default 05_pump/<dem>); classes = canal classes (KET_KANAL values) to place blocks on, replacing the
+    run's IPG classes; targets = "sekat_class" places blocks in every sub-KHG with a canal-blocking intervention that the run did
+    not design, "designed" in the sub-KHGs the run designed (to check the estimate against the design) (default: the sub-KHGs the
+    run's IPG estimate gave blocks to)."""
+    code, src_path, dem = task[:3]
+    opts = task[3] if len(task) > 3 else {}
+    pump_rel = opts.get("pump_rel", f"05_pump/{dem}")
     import geopandas as gpd, rasterio, shapely
     from shapely.ops import linemerge
     res = {"code": code}
     try:
         s = Src(src_path)
-        budget = pd.read_csv(io.BytesIO(s.read(f"05_pump/{dem}/budget.csv")))
+        budget = pd.read_csv(io.BytesIO(s.read(f"{pump_rel}/budget.csv")))
         budget["subkhg_id"] = budget.subkhg_id.astype(str)
         est = budget.item.astype(str).str.startswith("sekat_ipg_estimate")
         pr = budget.priced.astype(str).str.lower().eq("true") if "priced" in budget else pd.Series(True, index=budget.index)
         # only sub-KHGs the IPG rule gave blocks to: where it gave none, the existing blocks already met the need
         q_unit = budget[est].groupby("subkhg_id").quantity.sum()
         tgt_units = sorted(q_unit[q_unit > 0].index)
+        if opts.get("targets") in ("sekat_class", "designed"):
+            iv = pd.read_csv(io.BytesIO(s.read(f"{pump_rel}/interventions.csv")))
+            ana = iv.sekat_analysed.astype(str).str.lower().eq("true")
+            sel = ana if opts["targets"] == "designed" else iv.intervention.isin(["block", "block_water", "block_wells"]) & ~ana
+            tgt_units = sorted(iv.loc[sel, "subkhg_id"].astype(str))
         res["sekat_estimated_old"] = float(budget[est & pr].quantity.sum())
         for c, k in (("cost_low_idr", "low"), ("cost_idr", "mid"), ("cost_high_idr", "high")):
             res[f"budget_{k}_old"] = float(budget[pr][c].sum())
@@ -93,7 +117,7 @@ def one(task):
             fac = 2.0 if str(prm.get("ipg_category", "A")).upper() == "B" else 1.0
             dA = float(prm.get("ipg_dA_m", 0.4)) * fac
             jmin, jmax = float(prm.get("ipg_js_min_m", 50)) * fac, float(prm.get("ipg_js_max_m", 2000)) * fac
-            fld, classes = prm.get("ipg_canal_class_field"), [c.lower() for c in prm.get("ipg_canal_classes") or []]
+            fld, classes = prm.get("ipg_canal_class_field"), [c.lower() for c in (opts.get("classes") or prm.get("ipg_canal_classes") or [])]
             dtm_rel = rel_from_cfg((cfg.get("rasters") or {}).get("dtm")) or f"01_dem/processed/{dem}/dtm_smooth.tif"
             from rasterio.enums import Resampling
             with rasterio.open(s.gdal(dtm_rel)) as ds:
@@ -168,13 +192,13 @@ def one(task):
                             placed.append((xs[kk], ys[kk]))
                     idx, why = cascade(zs[order], step, dA, jmin, jmax, fixed)
                     stats["lines"] += 1; stats["km"] += ln.length / 1000
-                    prim = "prim" in cls.lower()
                     for j, wy in zip(idx, why):
                         kk = order[j]
                         stats[wy] += 1
                         placed.append((xs[kk], ys[kk]))
-                        points.append({"subkhg_id": uid, "canal_class": cls, "item": "sekat_ipg_estimate_primary" if prim else "sekat_ipg_estimate",
-                                       "sekat_type": "primary (beton)" if prim else "standard (kayu)", "alasan": wy,
+                        itn, typ = _item(cls)
+                        points.append({"subkhg_id": uid, "canal_class": cls, "item": itn,
+                                       "sekat_type": typ, "alasan": wy,
                                        "z_land_m": round(float(zs[kk]), 2), "x": xs[kk], "y": ys[kk]})
                 # one outlet block per connected canal network in the unit: at its lowest point, unless a block is near
                 if prof:
@@ -194,11 +218,11 @@ def one(task):
                         cls, bx, by, bz = best
                         if any((bx - px) ** 2 + (by - py) ** 2 < jmin ** 2 for px, py in placed):
                             continue
-                        prim = "prim" in cls.lower()
+                        itn, typ = _item(cls)
                         stats["outlet"] += 1
                         placed.append((bx, by))
-                        points.append({"subkhg_id": uid, "canal_class": cls, "item": "sekat_ipg_estimate_primary" if prim else "sekat_ipg_estimate",
-                                       "sekat_type": "primary (beton)" if prim else "standard (kayu)", "alasan": "outlet",
+                        points.append({"subkhg_id": uid, "canal_class": cls, "item": itn,
+                                       "sekat_type": typ, "alasan": "outlet",
                                        "z_land_m": round(float(bz), 2), "x": bx, "y": by})
         res.update({f"n_{k}": v for k, v in stats.items()})
         pts = pd.DataFrame(points)

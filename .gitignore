@@ -63,3 +63,7 @@ tools/recap337/report/edits_dany/
 
 # Google Drive IDs of the deliveries (see tools/recap337/drive_ids.py)
 tools/recap337/drive_ids.local.json
+
+# canal-class pilot: run outputs and logs (rerun with tools/canal_class_pilot/batch.sh)
+tools/canal_class_pilot/results/
+tools/canal_class_pilot/*.log
